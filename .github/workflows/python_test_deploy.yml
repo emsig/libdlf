@@ -24,7 +24,10 @@ jobs:
       matrix:
         os: [ubuntu, macos, windows]
         case:
-          - python-version: 3.11
+          - python-version: "3.12"
+          - python-version: "3.13"
+          - python-version: "3.14"
+          - python-version: "3.15"
 
     steps:
 
@@ -45,7 +48,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy pytest pytest-flake8 flake8-pyproject
+          python -m pip install numpy pytest flake8 flake8-pyproject
 
       - name: Create, install, lint and test
         run: |
@@ -53,7 +56,8 @@ jobs:
           python create_python.py
           cd python
           python -m pip install .
-          pytest --flake8
+          flake8
+          pytest
 
   deploy:
     needs: test
@@ -75,12 +79,12 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.case.python-version }}
+          python-version: "3.14"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install build setuptools-scm numpy
+          python -m pip install build numpy
 
       - name: Create package
         run: |
