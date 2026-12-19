@@ -30,16 +30,18 @@ shutil.copyfile('../README.md', 'python/README.md')
 shutil.copyfile('../LICENSE', 'python/libdlf/lib/LICENSE')
 shutil.copyfile('LICENSE', 'python/LICENSE')
 
-# Create setup.py
+# Create pyproject.toml
 project = f"""[build-system]
-requires = ["setuptools>=64", "setuptools_scm>=8"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "libdlf"
 description = "Library for Digital Linear Filters (DLF)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
+license = "BSD-3-Clause AND CC-BY-4.0"
+license-files = ["LICENSE", "libdlf/lib/LICENSE"]
 authors = [
   {{name = "The emsig community", email = "info@emsig.xyz"}},
 ]
@@ -48,24 +50,14 @@ dependencies = [
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
-    "License :: OSI Approved :: BSD License",
     "Programming Language :: Python",
 ]
-version ="{version}"
-
-[project.license]
-file = "LICENSE"
+version = "{version}"
 
 [project.urls]
 Homepage = "https://github.com/emsig/libdlf"
 Documentation = "https://github.com/emsig/libdlf"
 Repository = "https://github.com/emsig/libdlf"
-
-[project.optional-dependencies]
-build = [
-    "setuptools_scm>=8",
-    "setuptools>=64",
-]
 
 [tool.setuptools.packages.find]
 include = ["libdlf*"]
@@ -78,24 +70,12 @@ per-file-ignores = [
 with open(abspath("python/pyproject.toml"), "w") as fs:
     fs.write(project)
 
-# Create .git_archival.txt
-with open(abspath("python/.git_archival.txt"), "w") as fs:
-    fs.write("node: $Format:%H$\n")
-    fs.write("node-date: $Format:%cI$\n")
-    fs.write("describe-name: $Format:%(describe:tags=true,match=*[0-9]*)$")
-
-# Create .gitattributes
-with open(abspath("python/.gitattributes"), "w") as fs:
-    fs.write(".git_archival.txt  export-subst")
-
 # Create MANIFEST.in
 with open(abspath("python/MANIFEST.in"), "w") as fm:
     fm.write("include libdlf/lib/LICENSE\n")
     fm.write("include libdlf/lib/*/*.npz\n")
     fm.write("include LICENSE\n")
-    fm.write("exclude MANIFEST.in\n")
-    fm.write("exclude .git_archival.txt\n")
-    fm.write("exclude .gitattributes")
+    fm.write("exclude MANIFEST.in")
 
 # Read json
 with open(os.path.join(path_lib, 'filters.json')) as fj:
