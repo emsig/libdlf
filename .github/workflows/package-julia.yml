@@ -13,6 +13,10 @@ defaults:
   run:
     shell: bash
 
+# Least privilege; jobs that need more set their own.
+permissions:
+  contents: read
+
 jobs:
  
   test:  
@@ -21,12 +25,12 @@ jobs:
     
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 100  
       - name: Fetch git tags   
         run: git fetch origin 'refs/tags/*:refs/tags/*'
-      - uses: julia-actions/setup-julia@v1
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687  # v3.0.3
         with:
           version: '1.6'
       - name: Install dependencies
@@ -50,15 +54,18 @@ jobs:
     needs: test
     # Only from the origin repository, not forks; only main and tags.
     if: github.repository_owner == 'emsig' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    # Pushes to the package-julia branch and writes a commit comment.
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 100  
       - name: Fetch git tags   
         run: git fetch origin 'refs/tags/*:refs/tags/*'  
-      - uses: julia-actions/setup-julia@v1
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687  # v3.0.3
         with:
           version: '1.6'
       - name: Install dependencies
@@ -68,7 +75,7 @@ jobs:
           cd packages
           julia create_julia.jl 
       - name: Deploy to packages-julia branch
-        uses: s0/git-publish-subdir-action@develop
+        uses: s0/git-publish-subdir-action@ac113f6bfe8896e85a373534242c949a7ea74c98  # develop (2025-02-13), newer than v2.6.0
         if: success()
         env:
           REPO: self
@@ -77,16 +84,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLEAR_GLOBS_FILE: ".github/workflows/.clear-target-files"
       - name: check out package-julia branch  
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
             ref: package-julia
       #- name: get last commit SHA on package-julia branch     
       - id: get-sha
         run: |
           sha=$(git log -1 --format=format:"%H")
-          echo ::set-output name=last_sha::$sha
+          echo "last_sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Create commit comment
-        uses: peter-evans/commit-comment@v1
+        uses: peter-evans/commit-comment@f6d60c65d05bb59f750fa51ad3de1d443ba0eb52  # v4.0.0
         with:
           body: |
             @JuliaRegistrator register subdir=LibDLF.jl branch=package-julia
