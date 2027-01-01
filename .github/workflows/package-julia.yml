@@ -93,7 +93,7 @@ jobs:
           sha=$(git log -1 --format=format:"%H")
           echo "last_sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Create commit comment
-        uses: peter-evans/commit-comment@f6d60c65d05bb59f750fa51ad3de1d443ba0eb52  # v4.0.0
+        uses: peter-evans/commit-comment@0ac099c814bd5c671d3ce25e84f8ea48540feb0d  # v4.0.1
         with:
           body: |
             @JuliaRegistrator register subdir=LibDLF.jl branch=package-julia
